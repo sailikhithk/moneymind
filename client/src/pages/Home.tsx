@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { modules } from "@/data/modules";
 import { concepts } from "@/data/concepts";
+import { moduleImages } from "@/data/conceptImages";
 import { cn } from "@/lib/utils";
 
 const moduleIcons: Record<string, React.ElementType> = {
@@ -178,49 +179,81 @@ export default function Home() {
             const colors = moduleColorMap[module.color] ?? moduleColorMap.slate;
             const conceptCount = getConceptCount(module.id);
 
+            const heroImg = moduleImages[module.id];
+
             return (
               <button
                 key={module.id}
                 data-testid={`card-module-${module.id}`}
                 onClick={() => navigate(`/module/${module.id}`)}
-                className="glass-card-hover p-6 text-left group cursor-pointer w-full"
+                className="glass-card-hover text-left group cursor-pointer w-full overflow-hidden"
               >
-                <div className="flex items-start justify-between gap-3 mb-4">
-                  <div
-                    className={cn(
-                      "w-10 h-10 rounded-xl flex items-center justify-center",
-                      colors.bg
-                    )}
-                  >
-                    <IconComponent
-                      className={cn("w-5 h-5", colors.text)}
+                {/* Module hero image */}
+                {heroImg && (
+                  <div className="relative h-32 w-full overflow-hidden">
+                    <img
+                      src={heroImg}
+                      alt={module.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      loading="lazy"
+                      onError={(e) => {
+                        (e.target as HTMLElement).parentElement!.style.display = 'none';
+                      }}
                     />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+                    <div className="absolute top-3 right-3">
+                      <Badge
+                        variant="secondary"
+                        className={cn(
+                          "text-[10px] font-mono shrink-0 backdrop-blur-md bg-black/30 text-white border-white/10"
+                        )}
+                      >
+                        {conceptCount} concepts
+                      </Badge>
+                    </div>
                   </div>
-                  <Badge
-                    variant="secondary"
-                    className={cn(
-                      "text-[10px] font-mono shrink-0",
-                      colors.bg,
-                      colors.text
+                )}
+
+                <div className="p-6">
+                  <div className="flex items-start justify-between gap-3 mb-4">
+                    <div
+                      className={cn(
+                        "w-10 h-10 rounded-xl flex items-center justify-center",
+                        colors.bg
+                      )}
+                    >
+                      <IconComponent
+                        className={cn("w-5 h-5", colors.text)}
+                      />
+                    </div>
+                    {!heroImg && (
+                      <Badge
+                        variant="secondary"
+                        className={cn(
+                          "text-[10px] font-mono shrink-0",
+                          colors.bg,
+                          colors.text
+                        )}
+                      >
+                        {conceptCount} concepts
+                      </Badge>
                     )}
+                  </div>
+
+                  <h3
+                    className="font-semibold text-sm text-foreground mb-2 group-hover:text-primary transition-colors"
+                    style={{ fontFamily: "'Cabinet Grotesk', sans-serif" }}
                   >
-                    {conceptCount} concepts
-                  </Badge>
-                </div>
+                    {module.title}
+                  </h3>
+                  <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
+                    {module.description}
+                  </p>
 
-                <h3
-                  className="font-semibold text-sm text-foreground mb-2 group-hover:text-primary transition-colors"
-                  style={{ fontFamily: "'Cabinet Grotesk', sans-serif" }}
-                >
-                  {module.title}
-                </h3>
-                <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
-                  {module.description}
-                </p>
-
-                <div className={cn("mt-4 flex items-center gap-1 text-xs font-medium", colors.text)}>
-                  <span>Explore</span>
-                  <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+                  <div className={cn("mt-4 flex items-center gap-1 text-xs font-medium", colors.text)}>
+                    <span>Explore</span>
+                    <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+                  </div>
                 </div>
               </button>
             );

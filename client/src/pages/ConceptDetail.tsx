@@ -1,14 +1,17 @@
+import { useState } from "react";
 import { useParams, useLocation } from "wouter";
 import {
   CheckCircle,
   ArrowLeft,
   ArrowRight,
   ChevronRight,
+  ImageOff,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { concepts } from "@/data/concepts";
 import { moduleMap } from "@/data/modules";
+import { conceptImages } from "@/data/conceptImages";
 import { cn } from "@/lib/utils";
 import VisualizationRouter from "@/components/visualizations/VisualizationRouter";
 
@@ -94,6 +97,8 @@ export default function ConceptDetail() {
   const params = useParams<{ conceptId: string }>();
   const [, navigate] = useLocation();
 
+  const [imgError, setImgError] = useState(false);
+
   const concept = concepts.find((c) => c.id === params.conceptId);
 
   if (!concept) {
@@ -105,6 +110,7 @@ export default function ConceptDetail() {
   }
 
   const module = moduleMap[concept.module];
+  const imageUrl = conceptImages[concept.id];
   const colors = moduleColorMap[module?.color ?? "slate"] ?? moduleColorMap.slate;
 
   // Get the ordered list of concepts in this module
@@ -151,6 +157,28 @@ export default function ConceptDetail() {
         <ChevronRight className="w-3 h-3" />
         <span className="text-foreground font-medium truncate">{concept.title}</span>
       </nav>
+
+      {/* Hero image */}
+      {imageUrl && !imgError && (
+        <div
+          className="relative rounded-2xl overflow-hidden mb-6 glass-card"
+          data-testid="concept-hero-image"
+        >
+          <img
+            src={imageUrl}
+            alt={concept.title}
+            className="w-full h-48 sm:h-56 object-cover"
+            loading="eager"
+            onError={() => setImgError(true)}
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+          <div className="absolute bottom-0 left-0 right-0 p-4">
+            <p className="text-white/70 text-xs font-medium line-clamp-1">
+              {concept.oneLiner}
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Concept header */}
       <div className="mb-6">

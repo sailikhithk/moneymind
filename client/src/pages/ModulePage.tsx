@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { modules, moduleMap } from "@/data/modules";
 import { concepts } from "@/data/concepts";
+import { conceptImages } from "@/data/conceptImages";
 import { cn } from "@/lib/utils";
 
 const moduleIcons: Record<string, React.ElementType> = {
@@ -207,49 +208,70 @@ export default function ModulePage() {
               </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {sectionConcepts.map((concept) => (
-                  <button
-                    key={concept.id}
-                    data-testid={`card-concept-${concept.id}`}
-                    onClick={() => navigate(`/concept/${concept.id}`)}
-                    className="glass-card-hover p-4 text-left group cursor-pointer w-full"
-                  >
-                    <div className="flex items-start justify-between gap-2 mb-2">
-                      <h3
-                        className="font-medium text-sm text-foreground group-hover:text-primary transition-colors leading-tight"
-                        style={{ fontFamily: "'Cabinet Grotesk', sans-serif" }}
-                      >
-                        {concept.title}
-                      </h3>
-                      <div className="flex gap-1.5 shrink-0">
-                        <span
-                          className={cn(
-                            "text-[10px] px-1.5 py-0.5 rounded font-medium",
-                            difficultyColors[concept.difficulty]
-                          )}
-                        >
-                          {concept.difficulty}
-                        </span>
+                {sectionConcepts.map((concept) => {
+                  const imgUrl = conceptImages[concept.id];
+                  return (
+                    <button
+                      key={concept.id}
+                      data-testid={`card-concept-${concept.id}`}
+                      onClick={() => navigate(`/concept/${concept.id}`)}
+                      className="glass-card-hover text-left group cursor-pointer w-full overflow-hidden"
+                    >
+                      {/* Thumbnail */}
+                      {imgUrl && (
+                        <div className="relative h-28 w-full overflow-hidden">
+                          <img
+                            src={imgUrl}
+                            alt={concept.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            loading="lazy"
+                            onError={(e) => {
+                              (e.target as HTMLElement).parentElement!.style.display = 'none';
+                            }}
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+                        </div>
+                      )}
+
+                      <div className="p-4">
+                        <div className="flex items-start justify-between gap-2 mb-2">
+                          <h3
+                            className="font-medium text-sm text-foreground group-hover:text-primary transition-colors leading-tight"
+                            style={{ fontFamily: "'Cabinet Grotesk', sans-serif" }}
+                          >
+                            {concept.title}
+                          </h3>
+                          <div className="flex gap-1.5 shrink-0">
+                            <span
+                              className={cn(
+                                "text-[10px] px-1.5 py-0.5 rounded font-medium",
+                                difficultyColors[concept.difficulty]
+                              )}
+                            >
+                              {concept.difficulty}
+                            </span>
+                          </div>
+                        </div>
+
+                        <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2 mb-3">
+                          {concept.oneLiner}
+                        </p>
+
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs text-muted-foreground">
+                            {marketLabel[concept.market]}
+                          </span>
+                          <ArrowRight
+                            className={cn(
+                              "w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform",
+                              colors.text
+                            )}
+                          />
+                        </div>
                       </div>
-                    </div>
-
-                    <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2 mb-3">
-                      {concept.oneLiner}
-                    </p>
-
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs text-muted-foreground">
-                        {marketLabel[concept.market]}
-                      </span>
-                      <ArrowRight
-                        className={cn(
-                          "w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform",
-                          colors.text
-                        )}
-                      />
-                    </div>
-                  </button>
-                ))}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           );
